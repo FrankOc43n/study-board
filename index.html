@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Study Command Board — Live (GitHub Pages)</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --text: #e6eaf2;
+    --muted: #9aa3b2;
+    --accent: #6aa9ff;
+    --accent2: #9b6bff;
+    --success: #2ecc71;
+    --warning: #f1c40f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: linear-gradient(180deg, #0b0d12, #0f1115 200px); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto; }
+  header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); background: rgba(15,17,21,0.8); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 16px 20px; }
+  h1 { margin: 0 0 6px; font-size: 20px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .container { max-width: 1000px; margin: 24px auto; padding: 0 16px 80px; }
+  .row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 720px) { .row { grid-template-columns: 1fr 1fr; } }
+  .card { background: var(--panel); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  .card .hd { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .card h3 { margin:0; font-size: 16px; }
+  .card .bd { padding: 14px 16px; }
+  .status { color: var(--muted); font-size: 12px; padding: 2px 8px; border: 1px solid rgba(255,255,255,0.1); border-radius:999px; }
+  .progress { background:#0c0f14; border:1px solid rgba(255,255,255,0.08); border-radius:10px; height:22px; overflow:hidden; margin: 8px 0 12px; position:relative; }
+  .bar { height:100%; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; font-size:12px; color:#0c0f14; font-weight:600; transition:width .6s ease; background: linear-gradient(90deg, var(--accent), var(--accent2)); position:relative; }
+  .bar.complete { background: var(--success); color:#0c0f14; }
+  .bar.queued { background: var(--warning); color:#0c0f14; }
+  .bar::after { content:""; position:absolute; top:0; bottom:0; width:120px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.24), rgba(255,255,255,0)); animation: shimmer 2.2s infinite linear; mix-blend-mode: screen; }
+  @keyframes shimmer { 0% { left:-120px; } 100% { left: calc(100% + 120px); } }
+  .muted { color: var(--muted); }
+  .grid { display:grid; gap:8px; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border:1px solid rgba(255,255,255,0.1); background:#ffffff14; color:#fff; border-radius:8px; font-size:13px; cursor:pointer; }
+  .btn.secondary { background:#6aa9ff22; border-color:#6aa9ff55; }
+  .input { width:100%; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.1); background:#00000033; color:#fff; font-size:13px; }
+  .row-2 { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+  .row-3 { display:grid; grid-template-columns: 2fr 1fr; gap:10px; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin:0 0 10px 2px; }
+  .dot { width:10px; height:10px; border-radius:999px; display:inline-block; }
+  .quicklinks { display:grid; grid-template-columns:1fr; gap:8px; }
+  @media (min-width: 720px) { .quicklinks { grid-template-columns: 1fr 1fr 1fr; } }
+  .ql { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#00000033; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:8px 10px; }
+  .small { font-size:12px; }
+  .list { max-height: 180px; overflow:auto; border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px; background:#0002; }
+  a { color:#bcd5ff; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#0003; border:1px solid rgba(255,255,255,0.08); font-size:12px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Study Command Board (Live)</h1>
+    <div class="sub">All times AEST · Last updated <span id="lastUpdated"></span></div>
+  </header>
+  <div class="container">
+    <div class="card">
+      <div class="hd">
+        <h3>Controls</h3>
+        <span class="small muted">Hosted endpoint is prefilled for you</span>
+      </div>
+      <div class="bd grid">
+        <div class="row-3">
+          <input id="endpoint" class="input" value="https://FrankOc34n.github.io/study-board/study_status.json" />
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn" id="pullBtn">Pull</button>
+            <label class="small muted"><input type="checkbox" id="auto" checked /> Auto-refresh (10s)</label>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn secondary" id="saveBtn">Save Snapshot (JSON)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h3>Today's Tasks</h3><span class="pill" id="todayCount">0 open</span></div>
+      <div class="bd grid">
+        <div class="row-3">
+          <input id="todayInput" class="input" placeholder="Add today's task…" />
+          <div></div>
+          <button class="btn" id="addToday">Add</button>
+        </div>
+        <div id="todayList" class="list small"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h3>Phase Tracker</h3></div>
+      <div class="bd grid">
+        <div><strong>Current Phase:</strong> <span id="phaseName">—</span></div>
+        <div><strong>Started:</strong> <span id="phaseStart">—</span></div>
+        <div><strong>Next Phase:</strong> <span id="nextPhaseName">—</span></div>
+        <div><strong>Trigger:</strong> <span id="nextPhaseTrigger">—</span></div>
+        <div><strong>Goals</strong></div>
+        <ul id="phaseGoals" class="small muted" style="margin:0 0 0 16px;"></ul>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background: var(--accent)"></span> In progress</span>
+      <span><span class="dot" style="background: var(--success)"></span> Complete</span>
+      <span><span class="dot" style="background: var(--warning)"></span> Queued</span>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h3>Quick Links</h3></div>
+      <div class="bd quicklinks" id="quickLinks"></div>
+    </div>
+
+    <div id="cards" class="row"></div>
+
+    <div class="card">
+      <div class="hd"><h3>Logs — Sarcasm/Banter & Operational Principles</h3></div>
+      <div class="bd grid">
+        <div class="row-2">
+          <div>
+            <div class="small muted" style="margin-bottom:6px;">Sarcasm/Banter</div>
+            <textarea id="sarcasmText" class="input" placeholder="Add a sarcasm/banter moment…"></textarea>
+            <button class="btn" id="addSarcasm">Add Entry</button>
+            <div id="sarcasmList" class="list small"></div>
+          </div>
+          <div>
+            <div class="small muted" style="margin-bottom:6px;">Operational Principles</div>
+            <input id="principleTitle" class="input" placeholder="Principle title (e.g., Efficiency Without Compromise)" />
+            <textarea id="principleContext" class="input" placeholder="Context (optional)"></textarea>
+            <button class="btn" id="addPrinciple">Add Principle</button>
+            <div id="principleList" class="list small"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const LS_KEY = "study-live-ghpages-v1";
+const PRESET_ENDPOINT = "https://FrankOc34n.github.io/study-board/study_status.json";
+
+function formatAEST(d=new Date()){
+  const utc = d.getTime() + d.getTimezoneOffset()*60000;
+  const aest = new Date(utc + 10*60*60000);
+  const p = n => String(n).padStart(2,'0');
+  return `${aest.getFullYear()}-${p(aest.getMonth()+1)}-${p(aest.getDate())} ${p(aest.getHours())}:${p(aest.getMinutes())} AEST`;
+}
+
+let state = {}; // will be populated after first pull or local load
+let today = []; // {id, text, done, done_at_aest?}
+
+function saveLocal(){
+  localStorage.setItem(LS_KEY, JSON.stringify({ state, today }));
+}
+function loadLocal(){
+  const raw = localStorage.getItem(LS_KEY);
+  if (!raw) return;
+  try { const obj = JSON.parse(raw); if (obj.state) state = obj.state; if (Array.isArray(obj.today)) today = obj.today; } catch {}
+}
+
+function render(){
+  document.getElementById('lastUpdated').textContent = state.last_updated_aest || '—';
+  const ph = state.phase || {};
+  document.getElementById('phaseName').textContent = ph.current || '—';
+  document.getElementById('phaseStart').textContent = ph.start_aest || '—';
+  document.getElementById('nextPhaseName').textContent = (ph.next && ph.next.name) || '—';
+  document.getElementById('nextPhaseTrigger').textContent = (ph.next && ph.next.trigger) || '—';
+  const goals = document.getElementById('phaseGoals'); goals.innerHTML = '';
+  (ph.goals || []).forEach(g => { const li = document.createElement('li'); li.textContent = g; goals.appendChild(li); });
+
+  // Today list
+  const tlist = document.getElementById('todayList'); tlist.innerHTML='';
+  let openCount = 0;
+  today.forEach(item => {
+    const row = document.createElement('div'); row.className='small';
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!item.done;
+    cb.onchange = ()=>{ item.done = cb.checked; if (item.done && !item.done_at_aest) item.done_at_aest = formatAEST(); saveLocal(); render(); };
+    const txt = document.createElement('span'); txt.textContent = ' '+item.text + (item.done_at_aest ? ` (done ${item.done_at_aest})` : '');
+    if (item.done) txt.style.textDecoration='line-through';
+    row.appendChild(cb); row.appendChild(txt); tlist.appendChild(row);
+    if (!item.done) openCount++;
+  });
+  document.getElementById('todayCount').textContent = `${openCount} open`;
+
+  // Quick Links
+  const ql = document.getElementById('quickLinks'); ql.innerHTML='';
+  (state.tasks || []).forEach(t=>{
+    const div = document.createElement('div'); div.className='ql';
+    const span = document.createElement('span'); span.textContent = t.title;
+    const right = document.createElement('div');
+    const inp = document.createElement('input'); inp.className='input'; inp.placeholder='https://link'; inp.value = t.link || '';
+    inp.onchange = (e)=>{ t.link = e.target.value; state.last_updated_aest = formatAEST(); saveLocal(); render(); };
+    right.appendChild(inp);
+    if (t.link){ const a = document.createElement('a'); a.href = t.link; a.target='_blank'; a.rel='noopener'; a.textContent='Open'; a.style.marginLeft = '8px'; right.appendChild(a); }
+    div.appendChild(span); div.appendChild(right); ql.appendChild(div);
+  });
+
+  // Cards
+  const cards = document.getElementById('cards'); cards.innerHTML='';
+  const sorted = [...(state.tasks||[])].sort((a,b)=> (a.progress>=100?2:a.progress===0?1:0) - (b.progress>=100?2:b.progress===0?1:0));
+  sorted.forEach(t=> cards.appendChild(buildCard(t)));
+
+  // Logs
+  const sList = document.getElementById('sarcasmList'); sList.innerHTML='';
+  (state.logs?.sarcasm || []).forEach(e=>{ const d = document.createElement('div'); d.textContent = `[${e.timestamp}] ${e.text}`; sList.appendChild(d); });
+  const pList = document.getElementById('principleList'); pList.innerHTML='';
+  (state.logs?.principles || []).forEach(e=>{ const d = document.createElement('div'); d.innerHTML = `[${e.timestamp}] <strong>${e.title}</strong>${e.context? ' — '+e.context:''}`; pList.appendChild(d); });
+}
+
+function buildCard(t){
+  const card = document.createElement('div'); card.className='card';
+  const hd = document.createElement('div'); hd.className='hd';
+  const h3 = document.createElement('h3'); h3.textContent = t.title;
+  const st = document.createElement('span'); st.className='status'; st.textContent = t.status || '—';
+  hd.appendChild(h3); hd.appendChild(st);
+  const bd = document.createElement('div'); bd.className='bd';
+
+  const prog = document.createElement('div'); prog.className='progress';
+  const bar = document.createElement('div'); bar.className='bar'; bar.style.width = (t.progress||0)+'%'; bar.textContent=(t.progress||0)+'%';
+  if ((t.progress||0)>=100) bar.classList.add('complete'); else if ((t.progress||0)===0) bar.classList.add('queued');
+  prog.appendChild(bar);
+
+  const meta = document.createElement('div'); meta.className='grid';
+  const owner = document.createElement('div'); owner.innerHTML = `<strong>Owner:</strong> ${t.owner||'—'}`;
+  const notes = document.createElement('div'); notes.innerHTML = `<span class="muted">Notes:</span> ${t.notes||'—'}`;
+
+  const edit = document.createElement('div'); edit.className='row-3';
+  const statusInp = document.createElement('input'); statusInp.className='input'; statusInp.placeholder='Status'; statusInp.value = t.status||'';
+  statusInp.onchange = (e)=>{ t.status = e.target.value; state.last_updated_aest = formatAEST(); saveLocal(); render(); };
+  const progressInp = document.createElement('input'); progressInp.className='input'; progressInp.type='number'; progressInp.min='0'; progressInp.max='100'; progressInp.value = t.progress||0;
+  progressInp.onchange = (e)=>{ const v = Math.max(0,Math.min(100, +e.target.value||0)); t.progress = v; state.last_updated_aest = formatAEST(); saveLocal(); render(); };
+  const plus = document.createElement('button'); plus.className='btn'; plus.textContent='+5%'; plus.onclick = ()=>{ t.progress = Math.min(100,(t.progress||0)+5); state.last_updated_aest = formatAEST(); saveLocal(); render(); };
+  edit.appendChild(statusInp); edit.appendChild(progressInp); edit.appendChild(plus);
+
+  const linkRow = document.createElement('div'); linkRow.className='row-3';
+  const linkInp = document.createElement('input'); linkInp.className='input'; linkInp.placeholder='https://link-to-thread'; linkInp.value = t.link||'';
+  linkInp.onchange = (e)=>{ t.link = e.target.value; state.last_updated_aest = formatAEST(); saveLocal(); render(); };
+  const sp = document.createElement('div'); sp.textContent = '';
+  const openWrap = document.createElement('div');
+  if (t.link){ const a = document.createElement('a'); a.href=t.link; a.target='_blank'; a.rel='noopener'; a.textContent='Open'; openWrap.appendChild(a); }
+  linkRow.appendChild(linkInp); linkRow.appendChild(sp); linkRow.appendChild(openWrap);
+
+  const cHead = document.createElement('div'); cHead.style.display='flex'; cHead.style.justifyContent='space-between'; cHead.style.alignItems='center'; cHead.style.marginTop='8px';
+  cHead.innerHTML = '<span class="muted">Checklist</span>';
+  const addBtn = document.createElement('button'); addBtn.className='btn'; addBtn.textContent='Add Item';
+  addBtn.onclick = ()=>{ const txt = prompt('New checklist item:'); if (!txt) return; if (!t.checklist) t.checklist = []; t.checklist.push({id: t.id+'-'+Date.now(), text: txt, done:false}); state.last_updated_aest = formatAEST(); saveLocal(); render(); };
+  const cList = document.createElement('div'); cList.className='grid';
+  (t.checklist||[]).forEach(item=>{ const lab = document.createElement('label'); lab.className='small'; const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !!item.done; cb.onchange = ()=>{ item.done = cb.checked; state.last_updated_aest = formatAEST(); saveLocal(); render(); }; const span = document.createElement('span'); span.textContent = ' '+item.text; if (item.done) span.style.textDecoration='line-through'; span.style.marginLeft='6px'; lab.appendChild(cb); lab.appendChild(span); cList.appendChild(lab); });
+
+  cHead.appendChild(addBtn);
+
+  const wrap = document.createElement('div'); wrap.className='grid';
+  wrap.appendChild(prog); wrap.appendChild(meta); wrap.appendChild(edit); wrap.appendChild(linkRow); wrap.appendChild(cHead); wrap.appendChild(cList);
+  bd.appendChild(wrap);
+
+  card.appendChild(hd); card.appendChild(bd);
+  return card;
+}
+
+// Controls
+document.getElementById('addToday').onclick = ()=>{
+  const inp = document.getElementById('todayInput'); const txt = inp.value.trim(); if (!txt) return;
+  today.push({ id: 't-'+Date.now(), text: txt, done:false });
+  inp.value = ''; saveLocal(); render();
+};
+
+document.getElementById('saveBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'study_status.json'; a.click();
+};
+
+// Pull endpoint (live)
+let timer = null;
+document.getElementById('pullBtn').onclick = pull;
+document.getElementById('auto').onchange = (e)=>{
+  if (e.target.checked){ schedule(); } else { if (timer) clearTimeout(timer); timer=null; }
+};
+function schedule(){ if (timer) clearTimeout(timer); timer = setTimeout(async ()=>{ await pull(); schedule(); }, 10000); }
+async function pull(){
+  const url = document.getElementById('endpoint').value.trim();
+  if (!url) return;
+  try{
+    const res = await fetch(url + (url.includes('?')?'&':'?') + '_=' + Date.now());
+    if (!res.ok) throw new Error('Fetch failed');
+    const data = await res.json();
+    if (data && Array.isArray(data.tasks)){
+      state = data;
+      saveLocal(); render();
+    }
+  }catch(err){ console.warn('Pull failed', err); }
+}
+
+// Boot: attempt local first, then pull once, then schedule if checkbox enabled
+(function init(){
+  const ep = document.getElementById('endpoint');
+  ep.value = PRESET_ENDPOINT; // ensure it's filled
+  loadLocal();
+  if (!state.tasks){
+    pull().then(render).catch(()=>{ state = {}; render(); });
+  } else { render(); }
+  const auto = document.getElementById('auto');
+  if (auto.checked) schedule();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+{
+  "last_updated_aest": "2025-08-10 16:17 AEST",
+  "phase": {
+    "current": "Organisation & Streamlining",
+    "start_aest": "2025-08-10 16:17 AEST",
+    "goals": [
+      "Finalize AI Takeover Results/Model thread",
+      "Finalize Detailed Study Overview thread",
+      "Build Master Archive with AEST timestamps",
+      "Wire quick access links + visual archive"
+    ],
+    "next": {
+      "name": "Trials: Unmedicated Baseline",
+      "trigger": "Master Archive prepared + overview finalized"
+    }
+  },
+  "tasks": [
+    {
+      "id": "ai_takeover_thread",
+      "title": "AI Takeover Results/Model Thread",
+      "status": "Final polish",
+      "progress": 95,
+      "owner": "Assistant (refs: You & James)",
+      "notes": "Formatting pass; ready to post imminently.",
+      "link": "",
+      "checklist": [
+        {
+          "id": "ct-1",
+          "text": "Final header pass",
+          "done": true
+        },
+        {
+          "id": "ct-2",
+          "text": "Reference Jacob & James cleanly",
+          "done": true
+        },
+        {
+          "id": "ct-3",
+          "text": "Proofread flow",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "study_overview_thread",
+      "title": "Detailed Study Overview Thread",
+      "status": "Integrating new modules",
+      "progress": 90,
+      "owner": "Assistant",
+      "notes": "Includes Friday mode, Sarcasm/Banter Log, Theoretical Modules, Operational Principles.",
+      "link": "",
+      "checklist": [
+        {
+          "id": "ov-1",
+          "text": "Operational Principles section",
+          "done": true
+        },
+        {
+          "id": "ov-2",
+          "text": "Future Modules & Expansions",
+          "done": true
+        },
+        {
+          "id": "ov-3",
+          "text": "Cross-link placeholders",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "visual_archive_thread",
+      "title": "Visual Archive Thread",
+      "status": "Trial board live",
+      "progress": 100,
+      "owner": "Assistant",
+      "notes": "Unmedicated Trial Board complete with self-rating; quick-link anchors prepared.",
+      "link": "",
+      "checklist": [
+        {
+          "id": "va-1",
+          "text": "Add board screenshot later",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "quick_access_links",
+      "title": "Quick Access Links",
+      "status": "Awaiting final thread URLs",
+      "progress": 85,
+      "owner": "Assistant",
+      "notes": "Links scaffold created; will finalize once threads are posted.",
+      "link": "",
+      "checklist": [
+        {
+          "id": "ql-1",
+          "text": "Insert takeover URL",
+          "done": false
+        },
+        {
+          "id": "ql-2",
+          "text": "Insert overview URL",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "master_archive_reorg",
+      "title": "Master Archive Reorganisation",
+      "status": "Queued",
+      "progress": 0,
+      "owner": "Assistant",
+      "notes": "Will include full AEST timestamp conversion and cross-linking.",
+      "link": "",
+      "checklist": [
+        {
+          "id": "ma-1",
+          "text": "Define categories",
+          "done": false
+        },
+        {
+          "id": "ma-2",
+          "text": "Convert timestamps to AEST",
+          "done": false
+        },
+        {
+          "id": "ma-3",
+          "text": "Cross-link related entries",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "sarcasm_banter_log",
+      "title": "Sarcasm/Banter Exchanges Log",
+      "status": "Thread shell created",
+      "progress": 20,
+      "owner": "Assistant",
+      "notes": "Initial tagging rules set; will backfill entries during archive pass.",
+      "link": "",
+      "checklist": [
+        {
+          "id": "sb-1",
+          "text": "Backfill Chicken Joe references",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "logs": {
+    "sarcasm": [
+      {
+        "timestamp": "2025-08-10 16:17 AEST",
+        "text": "\ud83e\udd19 = Chicken Joe energy from Surf's Up (laid-back, friendly banter)."
+      },
+      {
+        "timestamp": "2025-08-10 16:17 AEST",
+        "text": "Playful 'homie with no chromies' jab \u2014 sarcasm + camaraderie, not insult."
+      }
+    ],
+    "principles": [
+      {
+        "timestamp": "2025-08-10 16:17 AEST",
+        "title": "Efficiency Without Compromise Rule",
+        "context": "Adopted to keep momentum while preserving depth/detail/accuracy."
+      },
+      {
+        "timestamp": "2025-08-10 16:17 AEST",
+        "title": "AEST as Default Timestamp Standard",
+        "context": "All study logs and threads use Australian Eastern Standard Time by default."
+      }
+    ]
+  }
+}
